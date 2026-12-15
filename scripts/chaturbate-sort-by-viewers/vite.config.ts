@@ -8,7 +8,7 @@ export default defineConfig({
       userscript: {
         name: "Chaturbate - Sort Cams by Viewers",
         namespace: "https://github.com/GitResetHard/userscripts",
-        version: "0.1.1",
+        version: "0.2.0",
         description:
           "Adds a sort control to Chaturbate room lists (female, trans, male, couples, tags…) to order cams by viewer count.",
         author: "GitResetHard",

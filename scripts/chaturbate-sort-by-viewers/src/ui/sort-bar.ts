@@ -5,6 +5,14 @@ const LABELS: Readonly<Record<SortMode, string>> = Object.freeze({
   default: "Default order",
   desc: "Viewers ↓",
   asc: "Viewers ↑",
+  all: "All pages ↓",
+});
+
+const TITLES: Readonly<Record<SortMode, string>> = Object.freeze({
+  default: "The site's own order",
+  desc: "This page, most viewers first",
+  asc: "This page, fewest viewers first",
+  all: "Every page of this list, most viewers first",
 });
 
 function createBar(onSelect: (mode: SortMode) => void): HTMLDivElement {
@@ -21,6 +29,7 @@ function createBar(onSelect: (mode: SortMode) => void): HTMLDivElement {
     button.type = "button";
     button.dataset.mode = mode;
     button.textContent = LABELS[mode];
+    button.title = TITLES[mode];
     button.addEventListener("click", () => onSelect(mode));
     bar.append(button);
   }
@@ -43,6 +52,9 @@ export function renderSortBar(
   }
 
   for (const button of bar.querySelectorAll<HTMLButtonElement>("button")) {
-    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+    const pressed = String(button.dataset.mode === mode);
+    if (button.getAttribute("aria-pressed") !== pressed) {
+      button.setAttribute("aria-pressed", pressed);
+    }
   }
 }

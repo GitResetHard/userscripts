@@ -1,17 +1,25 @@
 import { config } from "./config";
 import { observePage } from "./dom/observer";
+import { syncAllPages } from "./features/all-pages";
+import {
+  onQueryChange,
+  watchRoomListRequests,
+} from "./services/roomlist-source";
 import { applySort } from "./sort";
 import { getMode, setMode } from "./state";
 import type { SortMode } from "./types";
 import { renderSortBar } from "./ui/sort-bar";
 import { injectStyles } from "./ui/styles";
+import { log } from "./utils/log";
 
 function refresh(): void {
   const mode = getMode();
-  for (const grid of document.querySelectorAll(config.selectors.grid)) {
+  const grids = document.querySelectorAll(config.selectors.grid);
+  for (const grid of grids) {
     renderSortBar(grid, mode, select);
-    applySort(grid, mode);
+    applySort(grid, mode === "all" ? "default" : mode);
   }
+  syncAllPages(grids[0] ?? null, mode === "all");
 }
 
 function select(mode: SortMode): void {
@@ -20,6 +28,8 @@ function select(mode: SortMode): void {
 }
 
 injectStyles();
+watchRoomListRequests();
+onQueryChange(refresh);
 refresh();
 observePage(refresh);
-console.log(config.logPrefix, "loaded, mode =", getMode());
+log("loaded, mode =", getMode());
