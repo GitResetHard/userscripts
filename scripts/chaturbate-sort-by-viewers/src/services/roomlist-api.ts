@@ -28,6 +28,7 @@ function parseRoom(value: unknown): Room | null {
   return {
     username,
     numUsers,
+    numFollowers: num(value.num_followers) ?? -1,
     img: str(value.img),
     age: num(value.display_age),
     location: str(value.location),
@@ -35,6 +36,11 @@ function parseRoom(value: unknown): Room | null {
     startTimestamp: num(value.start_timestamp),
     isNew: value.is_new === true,
   };
+}
+
+/** Parses a room-list API response; throws on an unexpected shape. */
+export function parseRoomList(data: unknown): Room[] {
+  return parsePage(data).rooms;
 }
 
 function parsePage(data: unknown): Page {
@@ -75,8 +81,11 @@ async function fetchPage(
   const query = new URLSearchParams(params);
   query.set("limit", String(config.api.pageSize));
   query.set("offset", String(offset));
-  const url = `${config.api.roomListPath}?${query.toString()}`;
+  return fetchUrl(`${config.api.roomListPath}?${query.toString()}`, signal);
+}
 
+/** Fetches one room-list URL (marked as our own request), retrying 429/5xx. */
+async function fetchUrl(url: string, signal: AbortSignal): Promise<Page> {
   for (let attempt = 0; ; attempt++) {
     let retryable = true;
     let error: unknown;
@@ -96,6 +105,14 @@ async function fetchPage(
     if (!retryable || attempt >= config.api.maxRetries) throw error;
     await sleep(config.api.retryBaseMs * 2 ** attempt, signal);
   }
+}
+
+/** Fetches the rooms of one exact room-list request, e.g. the page on screen. */
+export async function fetchRoomsAt(
+  url: string,
+  signal: AbortSignal,
+): Promise<Room[]> {
+  return (await fetchUrl(url, signal)).rooms;
 }
 
 /**

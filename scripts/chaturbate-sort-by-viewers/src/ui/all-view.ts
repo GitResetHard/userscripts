@@ -8,7 +8,8 @@ export interface AllView {
   setWaiting(): void;
   setProgress(progress: LoadProgress): void;
   setError(message: string): void;
-  show(result: AllRoomsResult, loadedAt: number): void;
+  /** Shows `result`, whose rooms are already sorted by `sortLabel`. */
+  show(result: AllRoomsResult, loadedAt: number, sortLabel: string): void;
   /** Removes the view from the page and stops its observer. */
   destroy(): void;
 }
@@ -104,7 +105,7 @@ export function createAllView(onRefresh: () => void): AllView {
       text.textContent = `Could not load the room list: ${message}`;
       status.replaceChildren(text, refreshButton("Retry"));
     },
-    show(next, loadedAt) {
+    show(next, loadedAt, sortLabel) {
       clearGrid();
       result = next;
       const time = new Date(loadedAt).toLocaleTimeString([], {
@@ -112,7 +113,7 @@ export function createAllView(onRefresh: () => void): AllView {
         minute: "2-digit",
       });
       const parts = [
-        `${next.rooms.length.toLocaleString("en-US")} rooms from all pages, by viewers · updated ${time}`,
+        `${next.rooms.length.toLocaleString("en-US")} rooms from all pages, by ${sortLabel} · updated ${time}`,
       ];
       if (next.failedPages > 0)
         parts.push(`· ${next.failedPages} page(s) failed to load`);

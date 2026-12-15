@@ -14,6 +14,13 @@ export function injectStyles(): void {
     .${BAR_CLASS} button[aria-pressed="true"] { background:#f47321; border-color:#f47321; color:#fff; }
     .${BAR_CLASS} button:disabled, .${ALL_VIEW_CLASS} button:disabled { opacity:.5; cursor:default; }
 
+    .${BAR_CLASS} .cbsort-sep { width:14px; }
+    .${BAR_CLASS} .cbsort-note { color:#6b6b6b; font-style:italic; }
+    .RoomCardThumbnail { position:relative; }
+    .cbsort-followers { position:absolute; left:4px; bottom:4px; z-index:2; pointer-events:none;
+      background:rgba(0,0,0,.72); color:#fff; font:bold 11px/1 sans-serif; padding:3px 5px;
+      border-radius:3px; }
+
     [${HIDE_SITE_ATTR}] > ul.RoomCardGrid:not(.${ALL_GRID_CLASS}),
     [${HIDE_SITE_ATTR}] > .Pagination { display:none !important; }
 
