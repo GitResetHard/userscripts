@@ -8,12 +8,25 @@ export interface RoomListQuery {
 }
 
 let latest: RoomListQuery | null = null;
+/** Full URL (with limit/offset) of the newest site request: the page shown right now. */
+let latestPageUrl: string | null = null;
 let latestStart = -Infinity;
 const listeners = new Set<(query: RoomListQuery) => void>();
-/** URLs this script requested itself; their timing entries must not change `latest`. */
-const ownRequests = new Set<string>();
+/**
+ * Query parameter added to every request this script makes, so its requests can never
+ * be mistaken for the site's (the API ignores unknown parameters).
+ */
+const OWN_PARAM = "cbsort";
 
-function toQuery(url: string): RoomListQuery | null {
+export function isOwnRequest(url: string): boolean {
+  try {
+    return new URL(url, location.origin).searchParams.has(OWN_PARAM);
+  } catch {
+    return false;
+  }
+}
+
+export function toQuery(url: string): RoomListQuery | null {
   let parsed: URL;
   try {
     parsed = new URL(url, location.origin);
@@ -29,15 +42,16 @@ function toQuery(url: string): RoomListQuery | null {
   const params = new URLSearchParams(parsed.search);
   params.delete("limit");
   params.delete("offset");
+  params.delete(OWN_PARAM);
   params.sort();
   return { key: params.toString(), params };
 }
 
-/** Registers a request made by this script and returns its absolute URL. */
+/** Returns `url` (absolute) tagged as one of this script's own requests. */
 export function markOwnRequest(url: string): string {
-  const absolute = new URL(url, location.origin).href;
-  ownRequests.add(absolute);
-  return absolute;
+  const tagged = new URL(url, location.origin);
+  tagged.searchParams.set(OWN_PARAM, "1");
+  return tagged.href;
 }
 
 /**
@@ -51,21 +65,31 @@ export function markOwnRequest(url: string): string {
 export function watchRoomListRequests(): void {
   const observer = new PerformanceObserver((list) => {
     let changed = false;
+    let pageChanged = false;
     for (const entry of list.getEntries()) {
-      if (ownRequests.delete(entry.name)) continue;
+      if (isOwnRequest(entry.name)) continue;
       if (entry.startTime < latestStart) continue;
       const query = toQuery(entry.name);
       if (!query) continue;
       latestStart = entry.startTime;
+      if (entry.name !== latestPageUrl) {
+        latestPageUrl = entry.name;
+        pageChanged = true;
+      }
       if (query.key !== latest?.key) changed = true;
       latest = query;
     }
-    if (changed && latest) {
+    if ((changed || pageChanged) && latest) {
       const query = latest;
       for (const listener of listeners) listener(query);
     }
   });
   observer.observe({ type: "resource", buffered: true });
+}
+
+/** The exact room-list request behind the cards currently on screen. */
+export function currentPageUrl(): string | null {
+  return latestPageUrl;
 }
 
 export function currentQuery(): RoomListQuery | null {
