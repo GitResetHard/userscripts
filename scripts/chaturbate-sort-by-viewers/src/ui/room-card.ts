@@ -1,4 +1,5 @@
 import type { Room } from "../types";
+import { createFollowerBadge } from "./follower-badge";
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -38,6 +39,8 @@ export function createRoomCard(room: Room, nowSeconds: number): HTMLLIElement {
   img.alt = room.username;
   if (room.img) img.src = room.img;
   thumb.append(img);
+  if (room.numFollowers >= 0)
+    thumb.append(createFollowerBadge(room.numFollowers));
   if (room.isNew) {
     const labels = el("div", "RoomCardThumbnail__labelContainer");
     labels.append(

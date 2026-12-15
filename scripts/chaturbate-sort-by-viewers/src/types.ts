@@ -12,9 +12,23 @@ export function isSortMode(value: unknown): value is SortMode {
   );
 }
 
+export const SORT_KEYS = ["viewers", "followers"] as const;
+
+/** What the cards are ranked by. */
+export type SortKey = (typeof SORT_KEYS)[number];
+
+export function isSortKey(value: unknown): value is SortKey {
+  return (
+    typeof value === "string" &&
+    (SORT_KEYS as readonly string[]).includes(value)
+  );
+}
+
 export interface Room {
   username: string;
   numUsers: number;
+  /** -1 when the API did not report it. */
+  numFollowers: number;
   img: string;
   age: number | null;
   location: string;
